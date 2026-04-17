@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario de Soporte Técnico y Redes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; }
+        .navbar { background: linear-gradient(90deg, #1e3c72, #2a5298); }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .btn-primary { background-color: #2a5298; border: none; }
+        .btn-primary:hover { background-color: #1e3c72; }
+        .table thead { background-color: #f8f9fc; color: #2a5298; }
+        .badge-total { font-size: 0.9rem; padding: 0.5em 1em; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">📁 Sistema de Inventario de Soporte Técnico y Redes</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3">Registrar Solicitud</h5>
+                    <form action="/reservar" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Nombre del Estudiante</label>
+                            <input type="text" name="estudiante" class="form-control" placeholder="Nombre completo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Elemento Solicitado</label>
+                            <select name="equipo" class="form-select" required>
+                                <option value="" selected disabled>Seleccione un equipo...</option>
+                                <optgroup label="Equipos de Cómputo">
+                                    <option value="Computador de escritorio">Computador de escritorio</option>
+                                    <option value="Portátil">Portátil</option>
+                                    <option value="Monitor">Monitor</option>
+                                    <option value="CPU">CPU</option>
+                                    <option value="Teclado">Teclado</option>
+                                    <option value="Mouse">Mouse</option>
+                                    <option value="Impresora">Impresora</option>
+                                    <option value="Escáner">Escáner</option>
+                                    <option value="Webcam">Webcam</option>
+                                    <option value="Micrófono">Micrófono</option>
+                                    <option value="Audífonos">Audífonos</option>
+                                    <option value="Parlantes">Parlantes</option>
+                                </optgroup>
+                                <optgroup label="Red y Conectividad">
+                                    <option value="Router">Router</option>
+                                    <option value="Switch">Switch</option>
+                                    <option value="Access Point">Access Point</option>
+                                    <option value="Cable de red UTP">Cable de red UTP</option>
+                                    <option value="Patch Cord">Patch Cord</option>
+                                    <option value="Adaptador WiFi">Adaptador WiFi</option>
+                                    <option value="Tarjeta de red">Tarjeta de red</option>
+                                    <option value="Módem">Módem</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label small fw-bold text-secondary">F. Entrega</label>
+                                <input type="date" name="fecha_entrega" class="form-control" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label small fw-bold text-secondary">F. Devolución</label>
+                                <input type="date" name="fecha_devolucion" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Descripción / Observaciones</label>
+                            <textarea name="descripcion" class="form-control" rows="2" placeholder="Notas adicionales..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Guardar Registro</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold m-0">Movimientos de Inventario</h5>
+                        <span class="badge bg-light text-primary border badge-total">Registros: {{ reservas|length }}</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="small">ID</th>
+                                    <th class="small">Estudiante</th>
+                                    <th class="small">Equipo / Detalle</th>
+                                    <th class="small">Fechas</th>
+                                    <th class="small text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in reservas %}
+                                <tr>
+                                    <td class="text-muted">#{{ r.id }}</td>
+                                    <td class="fw-bold">{{ r.estudiante }}</td>
+                                    <td>
+                                        <div class="text-primary fw-bold">{{ r.equipo }}</div>
+                                        <div class="text-muted small italic">{{ r.descripcion }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="small text-success">IN: {{ r.fecha_entrega }}</div>
+                                        <div class="small text-danger">OUT: {{ r.fecha_devolucion }}</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="/cancelar/{{ r.id }}" class="btn btn-sm btn-outline-danger shadow-sm">Eliminar</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
